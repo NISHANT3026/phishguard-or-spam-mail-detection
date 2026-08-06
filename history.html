@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}PhishGuard AI — Scan History{% endblock %}
+
+{% block content %}
+
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;" class="animate-up">
+  <div>
+    <h1 style="font-size:1.75rem;font-weight:900;color:#0f172a;">🕑 Scan History</h1>
+    <p style="color:#64748b;font-size:0.875rem;margin-top:0.2rem;">
+      Showing last <strong>{{ scans|length }}</strong> scans for
+      <strong style="color:#2563eb;">{{ username }}</strong>
+    </p>
+  </div>
+  <a href="/" class="btn btn-primary">⚡ New Scan</a>
+</div>
+
+{% if scans %}
+
+<!-- Summary strip -->
+{% set mal_count = scans|selectattr('label','equalto','Malicious')|list|length %}
+{% set safe_count = scans|length - mal_count %}
+<div style="display:flex;gap:0.75rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+  <div style="background:white;border:1px solid #e2e8f0;border-radius:10px;padding:0.6rem 1.1rem;
+              box-shadow:var(--shadow-sm);font-size:0.82rem;display:flex;align-items:center;gap:0.5rem;">
+    📨 <strong>{{ scans|length }}</strong> total
+  </div>
+  <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:0.6rem 1.1rem;
+              font-size:0.82rem;display:flex;align-items:center;gap:0.5rem;color:#dc2626;">
+    🚨 <strong>{{ mal_count }}</strong> malicious
+  </div>
+  <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:0.6rem 1.1rem;
+              font-size:0.82rem;display:flex;align-items:center;gap:0.5rem;color:#16a34a;">
+    ✅ <strong>{{ safe_count }}</strong> safe
+  </div>
+</div>
+
+<div class="card" style="overflow:hidden;padding:0;">
+  <div style="overflow-x:auto;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="padding-left:1.25rem;">#</th>
+          <th>Timestamp</th>
+          <th>Verdict</th>
+          <th>Severity</th>
+          <th>Risk</th>
+          <th>NLP</th>
+          <th>URL</th>
+          <th>Email Preview</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in scans %}
+        <tr>
+          <td style="padding-left:1.25rem;color:#94a3b8;font-size:0.75rem;font-weight:600;">#{{ s.id }}</td>
+          <td style="white-space:nowrap;font-size:0.75rem;color:#94a3b8;">{{ s.timestamp }}</td>
+          <td>
+            {% if s.label == 'Malicious' %}
+              <span style="color:#dc2626;font-weight:700;font-size:0.82rem;">🚨 Malicious</span>
+            {% else %}
+              <span style="color:#16a34a;font-weight:700;font-size:0.82rem;">✅ Safe</span>
+            {% endif %}
+          </td>
+          <td><span class="badge badge-{{ (s.severity or 'low')|lower }}">{{ s.severity or 'LOW' }}</span></td>
+          <td>
+            <span style="font-weight:800;font-variant-numeric:tabular-nums;font-size:0.85rem;
+              color:{% if (s.risk_score or 0) >= 65 %}#dc2626{% elif (s.risk_score or 0) >= 35 %}#d97706{% else %}#16a34a{% endif %};">
+              {{ (s.risk_score or 0)|int }}%
+            </span>
+          </td>
+          <td style="font-size:0.8rem;color:#2563eb;font-weight:600;">{{ (s.nlp_score or 0)|int }}</td>
+          <td style="font-size:0.8rem;color:#7c3aed;font-weight:600;">{{ (s.url_score or 0)|int }}</td>
+          <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+                     font-size:0.75rem;color:#94a3b8;">{{ s.email_snippet or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% else %}
+
+<div style="text-align:center;padding:4rem 2rem;background:white;border:1px solid #e2e8f0;
+            border-radius:var(--radius-xl);box-shadow:var(--shadow);">
+  <div style="font-size:4rem;margin-bottom:1rem;">📭</div>
+  <h3 style="font-size:1.1rem;font-weight:700;color:#0f172a;margin-bottom:0.5rem;">No scan history yet</h3>
+  <p style="color:#64748b;margin-bottom:1.5rem;font-size:0.9rem;">
+    Your analysis history will appear here after your first scan.
+  </p>
+  <a href="/" class="btn btn-primary btn-lg">⚡ Scan Your First Email</a>
+</div>
+
+{% endif %}
+{% endblock %}

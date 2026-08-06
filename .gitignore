@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+instance/
+uploads/
+*.db
+.venv/
+venv/
+.idea/
+.vscode/settings.json

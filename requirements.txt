@@ -1,0 +1,30 @@
+# ─── Core ───────────────────────────────────────────────────
+flask>=3.0
+python-dotenv>=1.0
+werkzeug>=3.0          # Phase 2: secure password hashing
+
+# ─── AI / ML (TF-IDF — always required) ─────────────────────
+scikit-learn>=1.4
+pandas>=2.0
+scipy>=1.12
+numpy>=1.26
+
+# ─── AI / ML (DistilBERT — optional) ─────────────────────────
+# Uncomment to enable NLP_BACKEND=distilbert in .env:
+# torch>=2.2
+# transformers>=4.40
+
+# ─── File parsing ─────────────────────────────────────────────
+pypdf>=4.0              # PDF text extraction
+# Pillow>=10.0          # Image handling (needed for OCR)
+# pytesseract>=0.3      # OCR (also needs tesseract binary installed)
+
+# ─── URL analysis ─────────────────────────────────────────────
+dnspython>=2.6          # DNS / SPF / DMARC lookups
+# python-whois>=0.9     # WHOIS domain age (optional, slows down scan)
+
+# ─── PDF Report ───────────────────────────────────────────────
+reportlab>=4.1
+
+# ─── Production server ────────────────────────────────────────
+gunicorn>=22.0

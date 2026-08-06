@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}PhishGuard AI{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  {% block head %}{% endblock %}
+</head>
+
+<body style="background:#f8fafc;">
+
+<!-- ── Navbar ─────────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="navbar-inner">
+
+    <a href="/" class="nav-logo">
+      <div class="logo-icon">🛡️</div>
+      <span>PhishGuard</span>
+      <span class="logo-badge">AI</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="/"           class="nav-link {% if request.path == '/' %}active{% endif %}">🔍 Scanner</a>
+      <a href="/dashboard"  class="nav-link {% if request.path == '/dashboard' %}active{% endif %}">📊 Dashboard</a>
+      {% if session.get('username') %}
+      <a href="/history"    class="nav-link {% if request.path == '/history' %}active{% endif %}">🕑 History</a>
+      {% endif %}
+      <a href="/evaluation" class="nav-link {% if request.path == '/evaluation' %}active{% endif %}">🧪 Evaluation</a>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      {% if session.get('username') %}
+        <span style="font-size:0.8rem;color:var(--text-3);font-weight:500;">
+          👤 {{ session.get('username') }}
+        </span>
+        <a href="/logout" class="btn btn-outline" style="font-size:0.8rem;padding:0.35rem 0.8rem;">Logout</a>
+      {% else %}
+        <a href="/login"    class="btn btn-ghost"   style="font-size:0.85rem;">Login</a>
+        <a href="/register" class="btn btn-primary"  style="font-size:0.85rem;padding:0.4rem 1rem;">Get Started</a>
+      {% endif %}
+    </div>
+
+  </div>
+</nav>
+
+<!-- ── Flash messages ────────────────────────────────────── -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div style="max-width:1280px;margin:0 auto;padding:0.75rem 1.5rem 0;position:relative;z-index:1;">
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">
+          {% if category == 'error' %}⛔{% elif category == 'success' %}✅{% elif category == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- ── Main ──────────────────────────────────────────────── -->
+<main style="max-width:1280px;margin:0 auto;padding:2rem 1.5rem;position:relative;z-index:1;">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ── Footer ────────────────────────────────────────────── -->
+<footer class="footer">
+  🛡️ PhishGuard AI &nbsp;•&nbsp; Multimodal Cybersecurity Threat Detection &nbsp;•&nbsp;
+  Flask · scikit-learn · Chart.js
+</footer>
+
+<script>
+  // Animate score bars when page loads
+  window.addEventListener('load', () => {
+    document.querySelectorAll('[data-width]').forEach(el => {
+      setTimeout(() => { el.style.width = el.dataset.width + '%'; }, 150);
+    });
+  });
+
+  // Drag-and-drop for upload zones
+  document.querySelectorAll('.upload-zone').forEach(zone => {
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault(); zone.classList.remove('drag-over');
+      const input = zone.querySelector('input[type=file]');
+      if (input && e.dataTransfer.files.length) {
+        const dt = e.dataTransfer; const files = dt.files;
+        const fileList = Object.create(FileList.prototype || {});
+        input.files = dt.files;
+        showFileName(input);
+      }
+    });
+  });
+
+  function showFileName(input) {
+    const d = document.getElementById('filename-display');
+    if (d && input.files.length) {
+      d.textContent = '📄 ' + input.files[0].name;
+      d.style.display = 'block';
+    }
+  }
+
+  // Chart.js default font
+  if (typeof Chart !== 'undefined') {
+    Chart.defaults.font.family = 'Inter, sans-serif';
+    Chart.defaults.color = '#64748b';
+  }
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+{% block title %}PhishGuard AI — Email Scanner{% endblock %}
+
+{% block content %}
+
+<!-- ── TASK 8: How it Works (shown only when no result) ───── -->
+{% if not result %}
+
+<!-- Hero -->
+<div style="text-align:center;margin-bottom:2.5rem;" class="animate-up">
+  <div style="display:inline-flex;align-items:center;gap:0.4rem;
+    background:white;border:1px solid #bfdbfe;border-radius:999px;
+    padding:0.3rem 1rem;font-size:0.72rem;font-weight:700;color:#2563eb;
+    margin-bottom:1.25rem;letter-spacing:0.06em;box-shadow:var(--shadow-sm);">
+    ⚡ MULTIMODAL AI THREAT DETECTION
+  </div>
+  <h1 style="font-size:clamp(1.9rem,4.5vw,3rem);font-weight:900;line-height:1.15;margin-bottom:0.75rem;color:#0f172a;">
+    Detect Phishing Emails<br>
+    <span class="gradient-text">Before They Strike</span>
+  </h1>
+  <p style="color:#64748b;font-size:1rem;max-width:520px;margin:0 auto;line-height:1.7;">
+    Three AI signals combined into a single explainable risk score with highlighted threat indicators.
+  </p>
+</div>
+
+<!-- How it works steps -->
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem;
+            max-width:800px;margin:0 auto 2.5rem;" class="animate-up-1">
+  {% for icon, title, desc in [
+    ('🧠', 'NLP Analysis',   'Transformer-based language model scores email phrasing'),
+    ('🔗', 'URL Detection',  'Scans every link for suspicious domains and patterns'),
+    ('⚙️', 'Heuristic Rules','17 rule-based features: caps, urgency, attachments'),
+    ('📊', 'Risk Scoring',   'Weighted combination → final 0–100% risk score'),
+  ] %}
+  <div class="step-card animate-up-{{ loop.index }}">
+    <div class="step-icon">{{ icon }}</div>
+    <div style="font-size:0.88rem;font-weight:700;color:#0f172a;margin-bottom:0.3rem;">{{ title }}</div>
+    <div style="font-size:0.75rem;color:#64748b;line-height:1.5;">{{ desc }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+{% endif %}
+
+<!-- ── Scan form ──────────────────────────────────────────── -->
+<div class="card animate-up-{% if result %}2{% else %}3{% endif %}" style="max-width:800px;margin:0 auto;">
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+    <div class="tab-group">
+      <button class="tab-btn active" id="tab-text" onclick="switchTab('text')">📝 Paste Text</button>
+      <button class="tab-btn"        id="tab-file" onclick="switchTab('file')">📎 Upload File</button>
+    </div>
+    <span style="font-size:0.75rem;color:var(--text-4);">Supports .eml · .pdf · image</span>
+  </div>
+
+  <form method="POST" enctype="multipart/form-data" id="scan-form">
+
+    <div id="panel-text">
+      <label class="form-label">Email Content</label>
+      <textarea name="email_text" rows="9" class="form-input"
+        placeholder="Paste the full email — subject, body, and any headers…">{{ email_text or '' }}</textarea>
+    </div>
+
+    <div id="panel-file" style="display:none;">
+      <label class="form-label">Upload Email or Document</label>
+      <div class="upload-zone" onclick="document.getElementById('eml_file').click()">
+        <div style="font-size:2.5rem;margin-bottom:0.5rem;">📨</div>
+        <p style="font-weight:600;color:#334155;">Click to browse or drag &amp; drop</p>
+        <p style="font-size:0.8rem;color:#94a3b8;margin-top:0.25rem;">.eml &nbsp;·&nbsp; .pdf &nbsp;·&nbsp; .png / .jpg</p>
+        <input type="file" name="eml_file" id="eml_file" style="display:none;"
+               accept=".eml,.pdf,.png,.jpg,.jpeg" onchange="showFileName(this)"/>
+      </div>
+      <p id="filename-display" style="margin-top:0.5rem;font-size:0.85rem;color:#2563eb;display:none;font-weight:500;"></p>
+    </div>
+
+    <details style="margin-top:0.85rem;">
+      <summary style="cursor:pointer;font-size:0.8rem;color:var(--text-3);user-select:none;padding:0.35rem 0;font-weight:500;">
+        ▶ Add raw email headers (optional — enables SPF/DMARC analysis)
+      </summary>
+      <div style="margin-top:0.5rem;">
+        <textarea name="raw_headers" rows="3" class="form-input" style="font-size:0.75rem;"
+          placeholder="Paste Received:, From:, Reply-To: headers here…"></textarea>
+      </div>
+    </details>
+
+    <!-- TASK 7: Loading button -->
+    <button type="submit" id="scan-btn" class="btn btn-primary btn-lg btn-full"
+            style="margin-top:1.1rem;font-size:1rem;padding:0.9rem;">
+      <span id="scan-icon">⚡</span>
+      <span id="scan-text">Analyse Email</span>
+    </button>
+
+  </form>
+</div>
+
+
+<!-- ════════════════ RESULT ════════════════════════════════ -->
+{% if result %}
+{% set is_mal = result.label == 'Malicious' %}
+
+<div style="max-width:800px;margin:2rem auto 0;display:flex;flex-direction:column;gap:1.25rem;">
+
+  <!-- TASK 2: Prominent result card ──────────────────────── -->
+  <div class="{% if is_mal %}verdict-malicious{% else %}verdict-safe{% endif %} animate-pop"
+       style="display:flex;align-items:stretch;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;">
+
+    <!-- Left: prediction info -->
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:1.9rem;font-weight:900;margin-bottom:0.5rem;
+                  color:{% if is_mal %}#dc2626{% else %}#16a34a{% endif %};">
+        {% if is_mal %}🚨 Malicious Email Detected{% else %}✅ Email Appears Safe{% endif %}
+      </div>
+
+      <!-- KEY OUTPUT METRICS — Task 2 -->
+      <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.85rem;">
+        <div style="background:white;border:1px solid var(--border);border-radius:10px;padding:0.6rem 1rem;box-shadow:var(--shadow-sm);">
+          <div style="font-size:0.6rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#94a3b8;margin-bottom:2px;">🎯 Risk Score</div>
+          <div style="font-size:1.3rem;font-weight:900;
+            color:{% if result.risk_score >= 65 %}#dc2626{% elif result.risk_score >= 35 %}#d97706{% else %}#16a34a{% endif %};">
+            {{ result.risk_score }}%
+          </div>
+        </div>
+        <div style="background:white;border:1px solid var(--border);border-radius:10px;padding:0.6rem 1rem;box-shadow:var(--shadow-sm);">
+          <div style="font-size:0.6rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#94a3b8;margin-bottom:2px;">⚠️ Severity</div>
+          <div style="margin-top:2px;"><span class="badge badge-{{ result.severity|lower }}" style="font-size:0.8rem;padding:0.25rem 0.75rem;">{{ result.severity }}</span></div>
+        </div>
+        <div style="background:white;border:1px solid var(--border);border-radius:10px;padding:0.6rem 1rem;box-shadow:var(--shadow-sm);">
+          <div style="font-size:0.6rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#94a3b8;margin-bottom:2px;">🤖 Prediction</div>
+          <div style="font-size:0.9rem;font-weight:800;color:{% if is_mal %}#dc2626{% else %}#16a34a{% endif %};">
+            {{ result.label }}<span style="font-size:0.7rem;font-weight:500;color:#64748b;"> ({{ result.risk_score }}% confidence)</span>
+          </div>
+        </div>
+      </div>
+
+      <p style="color:#374151;font-size:0.875rem;line-height:1.7;max-width:480px;">
+        {{ result.explanation }}
+      </p>
+    </div>
+
+    <!-- Right: Risk ring -->
+    <div class="risk-ring-wrap" style="flex-shrink:0;align-self:center;">
+      <svg width="120" height="120" viewBox="0 0 120 120" style="transform:rotate(-90deg);">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="#e2e8f0" stroke-width="10"/>
+        <circle cx="60" cy="60" r="50" fill="none"
+          stroke="{% if result.risk_score >= 65 %}#dc2626{% elif result.risk_score >= 35 %}#d97706{% else %}#16a34a{% endif %}"
+          stroke-width="10" stroke-linecap="round"
+          stroke-dasharray="314.16"
+          stroke-dashoffset="{{ 314.16 * (1 - result.risk_score / 100) }}"
+          style="transition:stroke-dashoffset 1.4s ease;"/>
+      </svg>
+      <div class="risk-ring-center">
+        <div style="font-size:1.8rem;font-weight:900;
+                    color:{% if result.risk_score >= 65 %}#dc2626{% elif result.risk_score >= 35 %}#d97706{% else %}#16a34a{% endif %};">
+          {{ result.risk_score|int }}%
+        </div>
+        <div style="font-size:0.58rem;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;">Risk</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Score breakdown ─────────────────────────────────────── -->
+  <div class="card animate-up-1">
+    <div class="section-label">📊 AI Signal Breakdown</div>
+    <div style="display:flex;flex-direction:column;gap:1.1rem;">
+      {% for name, score, cls, weight in [
+        ('NLP Language Model',  result.nlp_score,      'bar-nlp',  '45%'),
+        ('URL Risk Analysis',   result.url_score,       'bar-url',  '30%'),
+        ('Heuristic Engine',    result.heuristic_score, 'bar-heur', '25%'),
+      ] %}
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
+          <span style="font-size:0.85rem;font-weight:600;color:#334155;">{{ name }}</span>
+          <div style="display:flex;align-items:center;gap:0.6rem;">
+            <span style="font-size:0.7rem;color:#94a3b8;font-weight:600;background:var(--bg-alt);padding:1px 7px;border-radius:999px;">{{ weight }}</span>
+            <span style="font-size:0.92rem;font-weight:900;color:#0f172a;font-variant-numeric:tabular-nums;">
+              {{ score|int }}<span style="font-size:0.65rem;color:#94a3b8;font-weight:400;">/100</span>
+            </span>
+          </div>
+        </div>
+        <div class="score-bar-track">
+          <div class="score-bar-fill {{ cls }}" data-width="{{ score }}" style="width:0%;"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- TASK 3: Explainable AI — keyword highlighting ────────── -->
+  {% if highlighted_text %}
+  <div class="card animate-up-2">
+    <div class="section-label" style="justify-content:space-between;">
+      🔍 Explainable AI — Highlighted Threats
+      <div style="display:flex;gap:0.5rem;">
+        <span style="display:inline-flex;align-items:center;gap:4px;font-size:0.68rem;font-weight:600;text-transform:none;letter-spacing:0;color:#991b1b;background:#fecaca;padding:2px 8px;border-radius:5px;">🚨 Urgency</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;font-size:0.68rem;font-weight:600;text-transform:none;letter-spacing:0;color:#92400e;background:#fde68a;padding:2px 8px;border-radius:5px;">🔑 Credential</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;font-size:0.68rem;font-weight:600;text-transform:none;letter-spacing:0;color:#9a3412;background:#fed7aa;padding:2px 8px;border-radius:5px;">💰 Financial</span>
+      </div>
+    </div>
+    <div class="highlighted-email-box">{{ highlighted_text|safe }}</div>
+  </div>
+  {% endif %}
+
+  <!-- Red flags ───────────────────────────────────────────── -->
+  {% if result.flags %}
+  <div class="card animate-up-3">
+    <div class="section-label">
+      🚩 Detected Red Flags
+      <span class="badge badge-{% if result.flags|length >= 5 %}high{% elif result.flags|length >= 3 %}medium{% else %}low{% endif %}" style="margin-left:auto;">
+        {{ result.flags|length }} flag{{ 's' if result.flags|length != 1 }}
+      </span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:0.4rem;">
+      {% for flag in result.flags %}
+        <div class="flag-item">{{ flag }}</div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- URL Analysis ────────────────────────────────────────── -->
+  {% if result.urls_found %}
+  <div class="card animate-up-4">
+    <div class="section-label">
+      🔗 URL Intelligence
+      <span class="badge badge-info" style="margin-left:auto;">{{ result.urls_found|length }} URL(s)</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:0.4rem;max-height:200px;overflow-y:auto;">
+      {% for d in result.url_details %}
+      <div class="url-row">
+        <code>{{ d.url }}</code>
+        <div style="display:flex;align-items:center;gap:0.5rem;flex-shrink:0;">
+          <div style="width:44px;height:5px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
+            <div style="height:100%;width:{{ d.score }}%;background:{% if d.score >= 50 %}#dc2626{% elif d.score >= 20 %}#d97706{% else %}#16a34a{% endif %};border-radius:999px;"></div>
+          </div>
+          <span style="font-weight:800;font-size:0.8rem;min-width:2.2rem;text-align:right;
+            color:{% if d.score >= 50 %}#dc2626{% elif d.score >= 20 %}#d97706{% else %}#16a34a{% endif %};">
+            {{ d.score|int }}
+          </span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Header analysis ─────────────────────────────────────── -->
+  {% if result.header_analysis and result.header_analysis.from_domain %}
+  {% set h = result.header_analysis %}
+  <div class="card animate-up-4">
+    <div class="section-label">📧 Email Header Analysis</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0.65rem;margin-bottom:{% if h.mismatch or h.flags %}0.75rem{% else %}0{% endif %};">
+      {% for lbl, val in [('From Domain', h.from_domain or '—'),('Reply-To', h.reply_to_domain or '—'),('SPF', h.spf),('DMARC', h.dmarc)] %}
+      <div style="background:var(--bg-alt);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.85rem;">
+        <div style="font-size:0.62rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#94a3b8;margin-bottom:3px;">{{ lbl }}</div>
+        <div style="font-size:0.82rem;font-weight:600;color:#334155;">{{ val }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% if h.mismatch %}<div class="flag-item" style="margin-top:0.25rem;">⚠️ Domain mismatch: From ≠ Reply-To</div>{% endif %}
+    {% for hf in h.flags %}<div class="flag-item" style="margin-top:0.4rem;">{{ hf }}</div>{% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Actions ─────────────────────────────────────────────── -->
+  <div style="display:flex;gap:0.75rem;justify-content:flex-end;padding-bottom:1rem;">
+    <a href="/export-pdf" class="btn btn-outline">📄 PDF Report</a>
+    <a href="/"           class="btn btn-primary">🔍 Scan Another</a>
+  </div>
+
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function switchTab(tab) {
+  document.getElementById('panel-text').style.display = tab === 'text' ? 'block' : 'none';
+  document.getElementById('panel-file').style.display = tab === 'file' ? 'block' : 'none';
+  document.getElementById('tab-text').classList.toggle('active', tab === 'text');
+  document.getElementById('tab-file').classList.toggle('active', tab === 'file');
+}
+
+// TASK 7: Loading state with spinner
+document.getElementById('scan-form').addEventListener('submit', function() {
+  const btn  = document.getElementById('scan-btn');
+  const icon = document.getElementById('scan-icon');
+  const text = document.getElementById('scan-text');
+  btn.classList.add('btn-loading');
+  icon.innerHTML = '<span class="spinner"></span>';
+  text.textContent = ' Analysing…';
+});
+</script>
+{% endblock %}

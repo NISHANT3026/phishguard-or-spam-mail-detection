@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}PhishGuard AI — Model Evaluation{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom:2rem;" class="animate-up">
+  <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+    <div>
+      <h1 style="font-size:1.75rem;font-weight:900;color:#0f172a;">🧪 AI Model Evaluation</h1>
+      <p style="color:#64748b;font-size:0.875rem;margin-top:0.2rem;">
+        25% hold-out test set + 5-fold stratified cross-validation
+      </p>
+    </div>
+    <!-- TASK 9: Correct model name -->
+    <div style="margin-left:auto;background:linear-gradient(135deg,#eff6ff,#f5f3ff);
+                border:1px solid #bfdbfe;border-radius:10px;padding:0.5rem 1rem;
+                font-size:0.8rem;font-weight:700;color:#2563eb;">
+      🤖 {{ metrics.model }} v{{ metrics.version }}
+    </div>
+  </div>
+</div>
+
+<!-- ── TASK 1: Realistic metric cards ────────────────────── -->
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:1rem;margin-bottom:2rem;" class="animate-up-1">
+  {% for label, value, hint, icon in [
+    ('Accuracy',    metrics.accuracy,         'Correct predictions ÷ total samples',           '🎯'),
+    ('Precision',   metrics.precision,        'True Positives ÷ (TP + FP) — low false alarms', '✅'),
+    ('Recall',      metrics.recall,           'True Positives ÷ (TP + FN) — catches threats',  '🔍'),
+    ('F1 Score',    metrics.f1_score,         'Harmonic mean of Precision and Recall',          '⚖️'),
+    ('CV Accuracy', metrics.cv_accuracy_mean, '5-fold stratified cross-validation mean',        '📊'),
+  ] %}
+  <div class="metric-card" title="{{ hint }}">
+    <div style="font-size:1.5rem;margin-bottom:0.35rem;">{{ icon }}</div>
+    <div class="metric-value">{{ "%.1f"|format(value * 100) }}<span style="font-size:1.1rem;">%</span></div>
+    <div class="metric-label">{{ label }}</div>
+    <div style="font-size:0.65rem;color:#94a3b8;margin-top:0.35rem;line-height:1.4;">{{ hint }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- ── Confusion matrix + Radar ──────────────────────────── -->
+<div style="display:grid;grid-template-columns:auto 1fr;gap:1.25rem;margin-bottom:1.25rem;align-items:start;">
+
+  <!-- Matrix -->
+  <div class="card animate-up-2" style="min-width:340px;">
+    <div class="section-label">Confusion Matrix</div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:0.6rem;">
+      <div style="display:grid;grid-template-columns:80px 104px 104px;gap:6px;
+                  font-size:0.62rem;font-weight:800;text-align:center;color:#94a3b8;text-transform:uppercase;letter-spacing:0.07em;">
+        <div></div>
+        <div>Pred.<br><span style="color:#dc2626;">Malicious</span></div>
+        <div>Pred.<br><span style="color:#16a34a;">Safe</span></div>
+      </div>
+      <div style="display:grid;grid-template-columns:80px 104px 104px;gap:6px;align-items:center;">
+        <div style="font-size:0.62rem;font-weight:800;color:#94a3b8;text-transform:uppercase;text-align:right;padding-right:8px;line-height:1.5;">
+          Actual<br><span style="color:#dc2626;">Malicious</span>
+        </div>
+        <div class="cm-cell cm-tp">
+          <div style="font-size:1.6rem;font-weight:900;">{{ cm[0][0] }}</div>
+          <div style="font-size:0.6rem;margin-top:1px;font-weight:700;">True Positive</div>
+        </div>
+        <div class="cm-cell cm-fp">
+          <div style="font-size:1.6rem;font-weight:900;">{{ cm[0][1] }}</div>
+          <div style="font-size:0.6rem;margin-top:1px;font-weight:700;">False Negative</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:80px 104px 104px;gap:6px;align-items:center;">
+        <div style="font-size:0.62rem;font-weight:800;color:#94a3b8;text-transform:uppercase;text-align:right;padding-right:8px;line-height:1.5;">
+          Actual<br><span style="color:#16a34a;">Safe</span>
+        </div>
+        <div class="cm-cell cm-fn">
+          <div style="font-size:1.6rem;font-weight:900;">{{ cm[1][0] }}</div>
+          <div style="font-size:0.6rem;margin-top:1px;font-weight:700;">False Positive</div>
+        </div>
+        <div class="cm-cell cm-tn">
+          <div style="font-size:1.6rem;font-weight:900;">{{ cm[1][1] }}</div>
+          <div style="font-size:0.6rem;margin-top:1px;font-weight:700;">True Negative</div>
+        </div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;text-align:center;font-size:0.8rem;">
+      <div style="background:#f0fdf4;border-radius:8px;padding:0.5rem;">
+        <div style="font-weight:900;color:#16a34a;font-size:1.2rem;">{{ cm[0][0] + cm[1][1] }}</div>
+        <div style="color:#64748b;font-size:0.72rem;margin-top:1px;">Correct</div>
+      </div>
+      <div style="background:#fef2f2;border-radius:8px;padding:0.5rem;">
+        <div style="font-weight:900;color:#dc2626;font-size:1.2rem;">{{ cm[0][1] + cm[1][0] }}</div>
+        <div style="color:#64748b;font-size:0.72rem;margin-top:1px;">Incorrect</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Radar -->
+  <div class="card animate-up-3">
+    <div class="section-label">Performance Radar Chart</div>
+    <canvas id="radarChart" height="270"></canvas>
+  </div>
+
+</div>
+
+<!-- ── Bar + Info row ─────────────────────────────────────── -->
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:1.25rem;margin-bottom:1.25rem;">
+
+  <div class="card animate-up-4">
+    <div class="section-label">Metrics at a Glance</div>
+    <canvas id="metricsBar" height="130"></canvas>
+  </div>
+
+  <div class="card animate-up" style="animation-delay:0.25s;background:linear-gradient(135deg,#eff6ff,#f5f3ff);border-color:#bfdbfe;">
+    <div class="section-label" style="color:#2563eb;">📋 Training Details</div>
+    <dl style="display:flex;flex-direction:column;gap:0.65rem;font-size:0.8rem;">
+      {% for k,v in [
+        ('Model',     metrics.model),
+        ('Version',   metrics.version),
+        ('Features',  metrics.features),
+        ('Samples',   metrics.training_samples ~ ' emails'),
+        ('Phishing',  metrics.phishing_samples ~ ' examples'),
+        ('Safe',      metrics.safe_samples ~ ' examples'),
+        ('CV Std',    '± ' ~ "%.1f"|format(metrics.cv_accuracy_std*100) ~ '%'),
+      ] %}
+      <div>
+        <dt style="font-size:0.62rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#94a3b8;">{{ k }}</dt>
+        <dd style="color:#334155;font-weight:600;margin-top:2px;line-height:1.4;">{{ v }}</dd>
+      </div>
+      {% endfor %}
+    </dl>
+  </div>
+
+</div>
+
+<!-- Upgrade note -->
+<div style="background:linear-gradient(135deg,#eff6ff,#f5f3ff);border:1px solid #bfdbfe;
+            border-radius:var(--radius-lg);padding:1.25rem 1.5rem;" class="animate-up">
+  <div style="font-size:0.85rem;font-weight:700;color:#2563eb;margin-bottom:0.5rem;">🚀 Upgrade Path — Transformer Backend</div>
+  <p style="font-size:0.82rem;color:#334155;line-height:1.7;">
+    Set
+    <code style="background:white;border:1px solid #bfdbfe;padding:1px 6px;border-radius:5px;">NLP_BACKEND=distilbert</code>
+    in <code style="background:white;border:1px solid #bfdbfe;padding:1px 6px;border-radius:5px;">.env</code>
+    and install
+    <code style="background:white;border:1px solid #bfdbfe;padding:1px 6px;border-radius:5px;">pip install torch transformers</code>
+    to switch to a fine-tuned BERT-based classifier with higher accuracy on real-world email datasets.
+  </p>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const m = {
+  accuracy:  {{ metrics.accuracy }},
+  precision: {{ metrics.precision }},
+  recall:    {{ metrics.recall }},
+  f1:        {{ metrics.f1_score }},
+  cv:        {{ metrics.cv_accuracy_mean }},
+};
+const pct = v => +(v * 100).toFixed(1);
+
+new Chart(document.getElementById('radarChart'), {
+  type: 'radar',
+  data: {
+    labels: ['Accuracy', 'Precision', 'Recall', 'F1 Score', 'CV Accuracy'],
+    datasets: [{
+      label: 'Model Performance',
+      data: [pct(m.accuracy), pct(m.precision), pct(m.recall), pct(m.f1), pct(m.cv)],
+      backgroundColor: 'rgba(37,99,235,0.08)',
+      borderColor: '#3b82f6', pointBackgroundColor: '#3b82f6',
+      pointBorderColor: '#fff', pointRadius: 5, pointHoverRadius: 7,
+    }]
+  },
+  options: {
+    scales: { r: { min: 0, max: 100,
+      ticks: { color: '#94a3b8', stepSize: 25, backdropColor: 'transparent', font: { size: 10 } },
+      grid: { color: '#e2e8f0' },
+      pointLabels: { color: '#334155', font: { size: 12, weight: '700' } }
+    }},
+    plugins: { legend: { labels: { color: '#64748b' } } }
+  }
+});
+
+new Chart(document.getElementById('metricsBar'), {
+  type: 'bar',
+  data: {
+    labels: ['Accuracy', 'Precision', 'Recall', 'F1 Score', 'CV Accuracy'],
+    datasets: [{
+      data: [pct(m.accuracy), pct(m.precision), pct(m.recall), pct(m.f1), pct(m.cv)],
+      backgroundColor: ['#3b82f6', '#8b5cf6', '#06b6d4', '#16a34a', '#f59e0b'],
+      borderRadius: 6, borderSkipped: false,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    scales: {
+      x: { min: 0, max: 100, ticks: { color: '#94a3b8' }, grid: { color: '#f1f5f9' } },
+      y: { ticks: { color: '#334155', font: { weight: '700' } }, grid: { display: false } }
+    },
+    plugins: { legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.x}%` } }
+    }
+  }
+});
+</script>
+{% endblock %}
