@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhishGuard</title>
+<style>
+:root{--c:#5c3584;--bg:#f6f3f9;--muted:#526076;--line:#d9e0e8;color:#14243a;font:16px/1.55 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{margin:0;background:var(--bg)}main{max-width:1056px;margin:auto;padding:0 clamp(16px,4vw,40px) 36px}
+header,footer,.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}header,footer{padding:20px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:.9rem}header strong{color:var(--c);letter-spacing:.11em;font-size:.8rem;text-transform:uppercase}header span{padding:5px 12px;background:white;border:1px solid var(--line);border-radius:30px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(2rem,5vw,3.5rem);letter-spacing:-.045em;line-height:1.08;margin:36px 0 14px}h2{font-size:1.24rem;letter-spacing:-.02em;margin:0 0 12px}p{color:var(--muted);margin:8px 0 16px}.intro{max-width:760px;font-size:1.07rem;margin-bottom:27px}
+section,.metric{background:white;border:1px solid var(--line);border-radius:15px;padding:clamp(16px,3vw,26px);margin-bottom:16px;min-width:0}
+.grid,.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr));gap:16px}.stats{grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:10px;margin:12px 0 18px}.metric{margin:0;padding:15px 18px;font-size:.88rem;color:var(--muted)}.metric b{display:block;font-size:1.7rem;letter-spacing:-.04em;color:var(--c);line-height:1.4}
+button,select,input,textarea,.btn{font:inherit;border-radius:8px;border:1px solid #bac6d3;padding:10px 14px;color:#14243a;background:white;max-width:100%}button,.btn{cursor:pointer;font-weight:600;line-height:1.4}
+button:hover,.btn:hover{border-color:var(--c);box-shadow:0 2px 8px #07112719}button.primary,button[aria-pressed=true],.btn{color:#fff;background:var(--c);border-color:var(--c);text-decoration:none}button:disabled{opacity:.5;cursor:default}
+input[type=range]{accent-color:var(--c);width:100%;padding:10px 0}input[type=radio]{accent-color:var(--c);width:18px;height:18px}label{display:block;font-weight:600;margin-bottom:8px}
+select,textarea,input:not([type=radio]){width:100%}textarea{resize:vertical}a{color:var(--c);font-weight:600}small{color:var(--muted)}
+.line{padding:14px 0;border-bottom:1px solid var(--line)}.line:last-child{border:0}.line label{display:flex;gap:10px;align-items:center;cursor:pointer}.actions{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 3px}
+.track{height:12px;border-radius:6px;background:#edf1f4;overflow:hidden;margin-top:7px}.track div{height:100%;background:var(--c);border-radius:6px;transition:width .18s}
+.notice{padding:14px 16px;background:var(--bg);border-radius:10px;margin:14px 0;overflow-wrap:anywhere}footer{border:0;font-size:.88rem}svg{width:100%;display:block}img{max-width:100%}button:focus-visible,input:focus-visible{outline:3px solid #e3a20c;outline-offset:3px}
+@media(max-width:540px){.stats{grid-template-columns:repeat(2,1fr)}.metric{padding:11px}.metric b{font-size:1.35rem}header{gap:6px}h1{margin-top:23px}.actions button{font-size:.94rem}section{border-radius:12px}}
+</style></head><body><main><header><strong>Email review · Local analysis</strong><span>Browser demo</span></header>
+<h1>PhishGuard</h1><p class="intro">Inspect a sample email or paste fictional text to see which phrases trigger warnings. This simplified rule check runs in your browser. The full NLP and URL analysis require the Flask app.</p><div class="grid"><section><h2>Message</h2><div class="actions"><button id="urgent">Urgent notice</button><button id="normal">Team update</button><button id="offer">Prize offer</button></div><p>Use examples only. Leave out personal or sensitive information.</p><textarea id="mail" aria-label="Message text" rows="8" maxlength="15000" spellcheck="false"></textarea><div class="actions"><button class="primary" id="scan">Check message</button><button id="reset">Clear</button></div></section><section><h2>Review</h2><div id="signals" aria-live="polite"></div></section></div>
+<footer> <a href="https://github.com/NISHANT3026/phishguard-or-spam-mail-detection">View source ↗</a></footer></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), metric=(k,v)=>'<div class="metric">'+k+'<b>'+v+'</b></div>', bar=(name,value,pct)=>'<div class="line"><div class="row"><span>'+name+'</span><b>'+value+'</b></div><div class="track"><div style="width:'+Math.min(100,Math.max(0,pct))+'%"></div></div></div>';
+const rules=[[/urgent|immediately|within \d+ hours?|last chance|act now/i,20,'Time pressure'],[/verify your|password|passcode|one.time code|bank details/i,35,'Request for account details'],[/suspended|closed|blocked|disabled/i,20,'Threat of losing access'],[/prize|winner|free gift|claim now/i,25,'Reward or giveaway'],[/http:\/\//i,15,'Unencrypted link'],[/click here|open the attachment/i,15,'Direct instruction to click or open']];
+ function check(){let text=$('mail').value.trim(),hits=rules.filter(t=>t[0].test(text)),v=Math.min(100,hits.reduce((a,b)=>a+b[1],0));
+ $('signals').innerHTML=text?bar(v>=70?'High concern':v>=40?'Suspicious':'Few signals',v+' / 100',v)+hits.map(h=>'<div class="line row"><span>'+h[2]+'</span><b>+'+h[1]+'</b></div>').join('')+'<p>A low score does not establish that a message is safe. Check the sender independently.</p>':'<p>Choose a sample to begin.</p>'}
+ for(let [id,msg] of Object.entries({urgent:'Urgent account notice\n\nYour account will be suspended within 2 hours. Verify your password immediately. Click here to continue.',normal:'Team update\n\nThe design review is on Thursday at 10. Please bring the latest sketches and notes from last week.',offer:'Winner! Claim your prize today. Click here to verify your address and get a free gift.',reset:''}))$(id).onclick=()=>{$('mail').value=msg;check()};
+ $('scan').onclick=check;$('mail').oninput=()=>{$('signals').innerHTML='<p>Choose Check message to refresh the results.</p>'};$('urgent').click()
+</script></body></html>
