@@ -498,3 +498,12 @@ textarea.form-input {
   .nav-links { display: none; }
   .stat-value { font-size: 1.85rem; }
 }
+
+/* ── Suspicious verdict banner (new three-tier label) ──── */
+.verdict-suspicious {
+  background: linear-gradient(135deg, #fffbeb, #fef3c7);
+  border: 2px solid #fcd34d;
+  border-radius: var(--radius-xl);
+  padding: 1.75rem;
+  box-shadow: 0 4px 20px rgba(217,119,6,0.10);
+}

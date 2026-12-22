@@ -131,6 +131,8 @@
           <td>
             {% if s.label == 'Malicious' %}
               <span style="color:#dc2626;font-weight:700;font-size:0.82rem;">🚨 Malicious</span>
+            {% elif s.label == 'Suspicious' %}
+              <span style="color:#d97706;font-weight:700;font-size:0.82rem;">⚠️ Suspicious</span>
             {% else %}
               <span style="color:#16a34a;font-weight:700;font-size:0.82rem;">✅ Safe</span>
             {% endif %}
@@ -139,10 +141,10 @@
           <td>
             <div style="display:flex;align-items:center;gap:0.5rem;">
               <div style="width:40px;height:4px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
-                <div style="height:100%;width:{{ (s.risk_score or 0) }}%;background:{% if (s.risk_score or 0) >= 65 %}#dc2626{% elif (s.risk_score or 0) >= 35 %}#d97706{% else %}#16a34a{% endif %};border-radius:999px;"></div>
+                <div style="height:100%;width:{{ (s.risk_score or 0) }}%;background:{% if (s.risk_score or 0) >= 70 %}#dc2626{% elif (s.risk_score or 0) >= 40 %}#d97706{% else %}#16a34a{% endif %};border-radius:999px;"></div>
               </div>
               <span style="font-weight:700;font-size:0.82rem;font-variant-numeric:tabular-nums;
-                color:{% if (s.risk_score or 0) >= 65 %}#dc2626{% elif (s.risk_score or 0) >= 35 %}#d97706{% else %}#16a34a{% endif %};">
+                color:{% if (s.risk_score or 0) >= 70 %}#dc2626{% elif (s.risk_score or 0) >= 40 %}#d97706{% else %}#16a34a{% endif %};">
                 {{ (s.risk_score or 0)|int }}%
               </span>
             </div>

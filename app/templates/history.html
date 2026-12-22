@@ -57,6 +57,8 @@
           <td>
             {% if s.label == 'Malicious' %}
               <span style="color:#dc2626;font-weight:700;font-size:0.82rem;">🚨 Malicious</span>
+            {% elif s.label == 'Suspicious' %}
+              <span style="color:#d97706;font-weight:700;font-size:0.82rem;">⚠️ Suspicious</span>
             {% else %}
               <span style="color:#16a34a;font-weight:700;font-size:0.82rem;">✅ Safe</span>
             {% endif %}
@@ -64,7 +66,7 @@
           <td><span class="badge badge-{{ (s.severity or 'low')|lower }}">{{ s.severity or 'LOW' }}</span></td>
           <td>
             <span style="font-weight:800;font-variant-numeric:tabular-nums;font-size:0.85rem;
-              color:{% if (s.risk_score or 0) >= 65 %}#dc2626{% elif (s.risk_score or 0) >= 35 %}#d97706{% else %}#16a34a{% endif %};">
+              color:{% if (s.risk_score or 0) >= 70 %}#dc2626{% elif (s.risk_score or 0) >= 40 %}#d97706{% else %}#16a34a{% endif %};">
               {{ (s.risk_score or 0)|int }}%
             </span>
           </td>

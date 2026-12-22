@@ -1,5 +1,7 @@
 # 🛡️ PhishGuard v4 — AI-Powered Email Phishing Detection
 
+[Open the browser demo](https://nishant3026.github.io/phishguard-or-spam-mail-detection/) · The demo runs in your browser. Server features require the local setup below.
+
 > A production-ready Flask application that detects phishing emails using
 > multi-signal AI analysis: NLP scoring, URL risk analysis, and heuristic rules.
 

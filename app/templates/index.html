@@ -96,19 +96,20 @@
 
 <!-- ════════════════ RESULT ════════════════════════════════ -->
 {% if result %}
-{% set is_mal = result.label == 'Malicious' %}
+{% set is_mal  = result.label == 'Malicious' %}
+{% set is_susp = result.label == 'Suspicious' %}
 
 <div style="max-width:800px;margin:2rem auto 0;display:flex;flex-direction:column;gap:1.25rem;">
 
-  <!-- TASK 2: Prominent result card ──────────────────────── -->
-  <div class="{% if is_mal %}verdict-malicious{% else %}verdict-safe{% endif %} animate-pop"
+  <!-- Result card — three-tier labels -->
+  <div class="{% if is_mal %}verdict-malicious{% elif is_susp %}verdict-suspicious{% else %}verdict-safe{% endif %} animate-pop"
        style="display:flex;align-items:stretch;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;">
 
     <!-- Left: prediction info -->
     <div style="flex:1;min-width:0;">
       <div style="font-size:1.9rem;font-weight:900;margin-bottom:0.5rem;
-                  color:{% if is_mal %}#dc2626{% else %}#16a34a{% endif %};">
-        {% if is_mal %}🚨 Malicious Email Detected{% else %}✅ Email Appears Safe{% endif %}
+                  color:{% if is_mal %}#dc2626{% elif is_susp %}#d97706{% else %}#16a34a{% endif %};">
+        {% if is_mal %}🚨 Malicious Email Detected{% elif is_susp %}⚠️ Suspicious Email{% else %}✅ Email Appears Safe{% endif %}
       </div>
 
       <!-- KEY OUTPUT METRICS — Task 2 -->
@@ -116,7 +117,7 @@
         <div style="background:white;border:1px solid var(--border);border-radius:10px;padding:0.6rem 1rem;box-shadow:var(--shadow-sm);">
           <div style="font-size:0.6rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#94a3b8;margin-bottom:2px;">🎯 Risk Score</div>
           <div style="font-size:1.3rem;font-weight:900;
-            color:{% if result.risk_score >= 65 %}#dc2626{% elif result.risk_score >= 35 %}#d97706{% else %}#16a34a{% endif %};">
+            color:{% if result.risk_score >= 70 %}#dc2626{% elif result.risk_score >= 40 %}#d97706{% else %}#16a34a{% endif %};">
             {{ result.risk_score }}%
           </div>
         </div>
@@ -126,7 +127,7 @@
         </div>
         <div style="background:white;border:1px solid var(--border);border-radius:10px;padding:0.6rem 1rem;box-shadow:var(--shadow-sm);">
           <div style="font-size:0.6rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#94a3b8;margin-bottom:2px;">🤖 Prediction</div>
-          <div style="font-size:0.9rem;font-weight:800;color:{% if is_mal %}#dc2626{% else %}#16a34a{% endif %};">
+          <div style="font-size:0.9rem;font-weight:800;color:{% if is_mal %}#dc2626{% elif is_susp %}#d97706{% else %}#16a34a{% endif %};">
             {{ result.label }}<span style="font-size:0.7rem;font-weight:500;color:#64748b;"> ({{ result.risk_score }}% confidence)</span>
           </div>
         </div>
@@ -142,7 +143,7 @@
       <svg width="120" height="120" viewBox="0 0 120 120" style="transform:rotate(-90deg);">
         <circle cx="60" cy="60" r="50" fill="none" stroke="#e2e8f0" stroke-width="10"/>
         <circle cx="60" cy="60" r="50" fill="none"
-          stroke="{% if result.risk_score >= 65 %}#dc2626{% elif result.risk_score >= 35 %}#d97706{% else %}#16a34a{% endif %}"
+          stroke="{% if result.risk_score >= 70 %}#dc2626{% elif result.risk_score >= 40 %}#d97706{% else %}#16a34a{% endif %}"
           stroke-width="10" stroke-linecap="round"
           stroke-dasharray="314.16"
           stroke-dashoffset="{{ 314.16 * (1 - result.risk_score / 100) }}"
@@ -150,7 +151,7 @@
       </svg>
       <div class="risk-ring-center">
         <div style="font-size:1.8rem;font-weight:900;
-                    color:{% if result.risk_score >= 65 %}#dc2626{% elif result.risk_score >= 35 %}#d97706{% else %}#16a34a{% endif %};">
+                    color:{% if result.risk_score >= 70 %}#dc2626{% elif result.risk_score >= 40 %}#d97706{% else %}#16a34a{% endif %};">
           {{ result.risk_score|int }}%
         </div>
         <div style="font-size:0.58rem;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;">Risk</div>

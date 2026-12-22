@@ -17,7 +17,7 @@ _SUSPICIOUS_TLDS = re.compile(
     re.IGNORECASE,
 )
 _URL_SHORTENERS = re.compile(
-    r"(bit\.ly|tinyurl\.com|goo\.gl|t\.co|ow\.ly|is\.gd|buff\.ly|adf\.ly|rebrand\.ly|cutt\.ly)",
+    r"(?:^|\.)(?:bit\.ly|tinyurl\.com|goo\.gl|t\.co|ow\.ly|is\.gd|buff\.ly|adf\.ly|rebrand\.ly|cutt\.ly)$",
     re.IGNORECASE,
 )
 _IP_URL    = re.compile(r"https?://\d{1,3}(?:\.\d{1,3}){3}")
