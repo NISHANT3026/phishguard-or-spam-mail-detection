@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PhishGuard AI — Model Evaluation</title>
+  <link rel="stylesheet" href="./static/css/main.css"/>
+  
+  <script src="./chart.js"></script>
+  
+</head>
+
+<body style="background:#f8fafc;">
+
+<!-- ── Navbar ─────────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="navbar-inner">
+
+    <a href="./" class="nav-logo">
+      <div class="logo-icon">🛡️</div>
+      <span>PhishGuard</span>
+      <span class="logo-badge">AI</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="./"           class="nav-link ">🔍 Scanner</a>
+      <a href="./dashboard.html"  class="nav-link ">📊 Dashboard</a>
+      
+      <a class="nav-link" href="./evaluation.html">🧪 Evaluation</a>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      
+        <span style="font-size:12px">Browser demo · Local checks</span>
+        <a class="btn btn-primary" href="./#scan-form">Get Started</a>
+      
+    </div>
+
+  </div>
+</nav>
+
+<!-- ── Flash messages ────────────────────────────────────── -->
+
+  
+
+
+<!-- ── Main ──────────────────────────────────────────────── -->
+<main style="max-width:1280px;margin:0 auto;padding:2rem 1.5rem;position:relative;z-index:1;">
+  
+
+<div style="margin-bottom:2rem;" class="animate-up">
+  <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+    <div>
+      <h1 style="font-size:1.75rem;font-weight:900;color:#0f172a;">🧪 AI Model Evaluation</h1>
+      <p style="color:#64748b;font-size:0.875rem;margin-top:0.2rem;">
+        Illustrative detection rules</p>
+    </div>
+    <!-- TASK 9: Correct model name -->
+    <div style="margin-left:auto;background:linear-gradient(135deg,#eff6ff,#f5f3ff);
+                border:1px solid #bfdbfe;border-radius:10px;padding:0.5rem 1rem;
+                font-size:0.8rem;font-weight:700;color:#2563eb;">
+      🤖 Browser rules vDemo
+    </div>
+  </div>
+</div>
+
+<div class="card"><h2>Browser rule checks</h2><p>The full evaluation and model metrics require the local server.</p><div id="rules"></div></div><script>const rules=[[/urgent|immediately|within \d+ hours?|last chance|act now/i,20,'Time pressure'],[/verify your|password|passcode|one.time code|bank details/i,35,'Request for account details'],[/suspended|closed|blocked|disabled/i,20,'Threat of losing access'],[/prize|winner|free gift|claim now/i,25,'Reward or giveaway'],[/http:\/\//i,15,'Unencrypted link'],[/click here|open the attachment/i,15,'Direct instruction to click or open']];document.getElementById("rules").innerHTML=rules.map(r=>"<p>"+r[2]+" · +"+r[1]+"</p>").join("")</script></main></body></html>
